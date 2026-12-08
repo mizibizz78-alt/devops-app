@@ -32,10 +32,11 @@ pipeline {
         booleanParam(name: 'SKIP_PUSH_AND_GITOPS', defaultValue: false, description: 'Dry-run mode: execute tests & scans without pushing image or updating GitOps')
     }
 
-    // Fallback SCM polling when Jenkins is private and cannot receive GitHub webhooks:
-    // triggers {
-    //     pollSCM('H/5 * * * *')
-    // }
+    // Declarative SCM polling (H/5 * * * *) keeps Jenkins strictly private without
+    // exposing port 8080 publicly for GitHub push webhooks.
+    triggers {
+        pollSCM('H/5 * * * *')
+    }
 
     environment {
         PYTHON_BIN       = 'python3'
@@ -68,7 +69,7 @@ pipeline {
                     ).trim()
                     env.BUILD_VERSION = "1.0.${BUILD_NUMBER}-${env.GIT_SHA_SHORT}"
                     env.BUILD_DATE    = sh(script: 'date -u +"%Y-%m-%dT%H:%M:%SZ"', returnStdout: true).trim()
-                    env.IMAGE_TAG     = "${params.DOCKERHUB_REPO}:${env.GIT_SHA_SHORT}"
+                    env.IMAGE_TAG     = "${env.DOCKERHUB_REPO}:${env.GIT_SHA_SHORT}"
                 }
                 sh '''
                     mkdir -p "${REPORTS_DIR}"
