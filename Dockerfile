@@ -29,7 +29,7 @@ LABEL org.opencontainers.image.title="devops-app" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${GIT_SHA}" \
       org.opencontainers.image.created="${BUILD_DATE}" \
-      org.opencontainers.image.source="https://github.com/your-org/devops-app"
+      org.opencontainers.image.source="https://github.com/mizibizz78-alt/devops-app"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

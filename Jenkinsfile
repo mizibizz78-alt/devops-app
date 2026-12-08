@@ -23,9 +23,9 @@ pipeline {
     parameters {
         string(name: 'APP_NAME', defaultValue: 'hello-newapp', description: 'Application name')
         string(name: 'DEPARTMENT', defaultValue: 'devops', description: 'Department label')
-        string(name: 'APP_USERNAME', defaultValue: 'devops-user', description: 'Owner username')
+        string(name: 'APP_USERNAME', defaultValue: 'mizibizz78-alt', description: 'Owner username')
         string(name: 'DOCKERHUB_REPO', defaultValue: 'your-dockerhub-user/hello-newapp', description: 'Target Docker Hub repository (username/image)')
-        string(name: 'GITOPS_REPO_URL', defaultValue: 'github.com/your-org/devops-gitops.git', description: 'GitOps repository URL without protocol')
+        string(name: 'GITOPS_REPO_URL', defaultValue: 'github.com/mizibizz78-alt/devops-gitops.git', description: 'GitOps repository URL without protocol')
         string(name: 'GITOPS_BRANCH', defaultValue: 'main', description: 'Target GitOps branch')
         string(name: 'TRIVY_SEVERITY', defaultValue: 'CRITICAL,HIGH', description: 'Trivy vulnerability severity policy')
         booleanParam(name: 'FAIL_ON_TRIVY', defaultValue: true, description: 'Fail build when Trivy detects policy-violating vulnerabilities')
