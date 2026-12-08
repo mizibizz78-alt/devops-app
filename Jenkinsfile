@@ -349,18 +349,24 @@ EOF
                             git fetch origin "${GITOPS_BRANCH}"
                             git reset --hard "origin/${GITOPS_BRANCH}"
 
-                            "${VENV_DIR}/bin/python" - <<PYEOF
-from pathlib import Path
+                            "${VENV_DIR}/bin/python" - <<'PYEOF'
+import os
 import re
+from pathlib import Path
 
 kfile = Path("overlays/dev/kustomization.yaml")
 content = kfile.read_text(encoding="utf-8")
 
-content = re.sub(r'(?m)^(\\s*newName:\\s*).*$', r'\\1${DOCKERHUB_REPO}', content)
-content = re.sub(r'(?m)^(\\s*newTag:\\s*).*$', r'\\1"${GIT_SHA_SHORT}"', content)
-content = re.sub(r'(?m)^(\\s*)(?:#\\s*)?digest:\\s*.*$', r'\\1digest: ${IMAGE_DIGEST}', content)
-content = re.sub(r'(?m)^(\\s*-\\s*APP_VERSION=).*$', r'\\1${BUILD_VERSION}', content)
-content = re.sub(r'(?m)^(\\s*-\\s*GIT_SHA=).*$', r'\\1${GIT_SHA_SHORT}', content)
+dockerhub_repo = os.environ["DOCKERHUB_REPO"]
+git_sha_short = os.environ["GIT_SHA_SHORT"]
+image_digest = os.environ["IMAGE_DIGEST"]
+build_version = os.environ["BUILD_VERSION"]
+
+content = re.sub(r'(?m)^(\s*newName:\s*).*$', rf'\g<1>{dockerhub_repo}', content)
+content = re.sub(r'(?m)^(\s*newTag:\s*).*$', rf'\g<1>"{git_sha_short}"', content)
+content = re.sub(r'(?m)^(\s*)(?:#\s*)?digest:\s*.*$', rf'\g<1>digest: {image_digest}', content)
+content = re.sub(r'(?m)^(\s*-\s*APP_VERSION=).*$', rf'\g<1>{build_version}', content)
+content = re.sub(r'(?m)^(\s*-\s*GIT_SHA=).*$', rf'\g<1>{git_sha_short}', content)
 
 kfile.write_text(content, encoding="utf-8")
 PYEOF
