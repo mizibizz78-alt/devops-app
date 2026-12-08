@@ -42,6 +42,14 @@ pipeline {
         VENV_DIR         = "${WORKSPACE}/.venv"
         REPORTS_DIR      = "${WORKSPACE}/reports"
         SMOKE_CONTAINER  = "devops-smoke-${BUILD_NUMBER}"
+        APP_NAME         = "${params.APP_NAME ?: 'hello-newapp'}"
+        DEPARTMENT       = "${params.DEPARTMENT ?: 'devops'}"
+        APP_USERNAME     = "${params.APP_USERNAME ?: 'mizibizz78-alt'}"
+        DOCKERHUB_REPO   = "${params.DOCKERHUB_REPO ?: 'mizibizz/hello-newapp'}"
+        GITOPS_REPO_URL  = "${params.GITOPS_REPO_URL ?: 'github.com/mizibizz78-alt/devops-gitops.git'}"
+        GITOPS_BRANCH    = "${params.GITOPS_BRANCH ?: 'main'}"
+        TRIVY_SEVERITY   = "${params.TRIVY_SEVERITY ?: 'CRITICAL,HIGH'}"
+        FAIL_ON_TRIVY    = "${params.FAIL_ON_TRIVY == null ? 'true' : params.FAIL_ON_TRIVY}"
     }
 
     stages {
