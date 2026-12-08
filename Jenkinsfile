@@ -77,7 +77,7 @@ pipeline {
         // ---------------------------------------------------------------------
         stage('2. Install Dependencies') {
             steps {
-                sh '''
+                sh '''#!/usr/bin/env bash
                     set -euo pipefail
                     ${PYTHON_BIN} -m venv "${VENV_DIR}"
                     "${VENV_DIR}/bin/pip" install --upgrade pip --quiet
@@ -96,7 +96,7 @@ pipeline {
         // ---------------------------------------------------------------------
         stage('3. Code Quality') {
             steps {
-                sh '''
+                sh '''#!/usr/bin/env bash
                     set -euo pipefail
                     "${VENV_DIR}/bin/ruff" check . --output-format=full | tee "${REPORTS_DIR}/ruff-report.txt"
                 '''
@@ -108,7 +108,7 @@ pipeline {
         // ---------------------------------------------------------------------
         stage('4. Static Application Security Testing') {
             steps {
-                sh '''
+                sh '''#!/usr/bin/env bash
                     set -euo pipefail
                     echo "--- Running Bandit SAST ---"
                     "${VENV_DIR}/bin/bandit" -r app.py -ll -f json -o "${REPORTS_DIR}/bandit-report.json"
@@ -137,7 +137,7 @@ pipeline {
         // ---------------------------------------------------------------------
         stage('5. Unit Tests') {
             steps {
-                sh '''
+                sh '''#!/usr/bin/env bash
                     set -euo pipefail
                     ENABLE_TRAFFIC_SIMULATION=false "${VENV_DIR}/bin/pytest" \
                         --junitxml="${REPORTS_DIR}/junit-unit.xml" \
@@ -158,7 +158,7 @@ pipeline {
         // ---------------------------------------------------------------------
         stage('6. Docker Build') {
             steps {
-                sh '''
+                sh '''#!/usr/bin/env bash
                     set -euo pipefail
                     docker build \
                         --build-arg APP_VERSION="${BUILD_VERSION}" \
@@ -177,7 +177,7 @@ pipeline {
         // ---------------------------------------------------------------------
         stage('7. Container Security Scan') {
             steps {
-                sh '''
+                sh '''#!/usr/bin/env bash
                     set -euo pipefail
                     EXIT_CODE=0
                     if [ "${FAIL_ON_TRIVY}" = "true" ]; then
@@ -206,7 +206,7 @@ pipeline {
             steps {
                 script {
                     env.SMOKE_PORT = sh(
-                        script: '''
+                        script: '''#!/usr/bin/env bash
                             set -euo pipefail
                             docker rm -f "${SMOKE_CONTAINER}" >/dev/null 2>&1 || true
                             docker run -d \
@@ -224,7 +224,7 @@ pipeline {
                         returnStdout: true
                     ).trim()
                 }
-                sh '''
+                sh '''#!/usr/bin/env bash
                     set -euo pipefail
                     echo "Smoke container listening on 127.0.0.1:${SMOKE_PORT}"
                     READY=false
@@ -254,7 +254,7 @@ pipeline {
         // ---------------------------------------------------------------------
         stage('9. Postman API Tests') {
             steps {
-                sh '''
+                sh '''#!/usr/bin/env bash
                     set -euo pipefail
                     newman run postman/devops-app.postman_collection.json \
                         -e postman/local.postman_environment.json \
@@ -287,7 +287,7 @@ pipeline {
                 )]) {
                     script {
                         env.IMAGE_DIGEST = sh(
-                            script: '''
+                            script: '''#!/usr/bin/env bash
                                 set -euo pipefail
                                 echo "${DOCKER_TOKEN}" | docker login -u "${DOCKER_USER}" --password-stdin >/dev/null
                                 docker push "${IMAGE_TAG}" >&2
@@ -320,7 +320,7 @@ pipeline {
                     usernameVariable: 'GIT_USER',
                     passwordVariable: 'GIT_TOKEN'
                 )]) {
-                    sh '''
+                    sh '''#!/usr/bin/env bash
                         set -euo pipefail
 
                         # Use ephemeral GIT_ASKPASS so credentials never appear in logs or .git/config
@@ -330,8 +330,8 @@ pipeline {
                         cat <<'EOF' > "${ASKPASS_SCRIPT}"
 #!/bin/sh
 case "$1" in
-  *Username*) printf '%s\n' "${GIT_USER}" ;;
-  *Password*) printf '%s\n' "${GIT_TOKEN}" ;;
+  *Username*) printf '%s\\n' "${GIT_USER}" ;;
+  *Password*) printf '%s\\n' "${GIT_TOKEN}" ;;
 esac
 EOF
                         export GIT_ASKPASS="${ASKPASS_SCRIPT}"
@@ -362,11 +362,11 @@ git_sha_short = os.environ["GIT_SHA_SHORT"]
 image_digest = os.environ["IMAGE_DIGEST"]
 build_version = os.environ["BUILD_VERSION"]
 
-content = re.sub(r'(?m)^(\s*newName:\s*).*$', rf'\g<1>{dockerhub_repo}', content)
-content = re.sub(r'(?m)^(\s*newTag:\s*).*$', rf'\g<1>"{git_sha_short}"', content)
-content = re.sub(r'(?m)^(\s*)(?:#\s*)?digest:\s*.*$', rf'\g<1>digest: {image_digest}', content)
-content = re.sub(r'(?m)^(\s*-\s*APP_VERSION=).*$', rf'\g<1>{build_version}', content)
-content = re.sub(r'(?m)^(\s*-\s*GIT_SHA=).*$', rf'\g<1>{git_sha_short}', content)
+content = re.sub(r'(?m)^(\\s*newName:\\s*).*$', rf'\\g<1>{dockerhub_repo}', content)
+content = re.sub(r'(?m)^(\\s*newTag:\\s*).*$', rf'\\g<1>"{git_sha_short}"', content)
+content = re.sub(r'(?m)^(\\s*)(?:#\\s*)?digest:\\s*.*$', rf'\\g<1>digest: {image_digest}', content)
+content = re.sub(r'(?m)^(\\s*-\\s*APP_VERSION=).*$', rf'\\g<1>{build_version}', content)
+content = re.sub(r'(?m)^(\\s*-\\s*GIT_SHA=).*$', rf'\\g<1>{git_sha_short}', content)
 
 kfile.write_text(content, encoding="utf-8")
 PYEOF
