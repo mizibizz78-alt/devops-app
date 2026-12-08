@@ -336,6 +336,7 @@ def create_app() -> Flask:
                     "environment": cfg["environment"],
                     "version": cfg["version"],
                     "git_sha": cfg["git_sha"],
+                    "delivery": "gitops-argocd",
                 }
             ),
             200,

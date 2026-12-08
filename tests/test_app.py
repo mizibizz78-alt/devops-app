@@ -67,6 +67,7 @@ def test_version_endpoint(client):
         "environment": "qa",
         "version": "2.1.0",
         "git_sha": "abc1234",
+        "delivery": "gitops-argocd",
     }
 
 
