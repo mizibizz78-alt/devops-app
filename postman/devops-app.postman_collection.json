@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "DevOps App API Acceptance Tests",
+    "_postman_id": "d2f3a1c0-8b77-4b6e-91c2-7f9a0e1d2b3c",
+    "description": "Automated Postman/Newman API test suite validating /, /health, /version, /metrics, and error handling for devops-app.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET / - Home page displays environment and counters",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": ["{{baseUrl}}"],
+          "path": [""]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response contains HTML tables and environment label', function () {",
+              "    const body = pm.response.text();",
+              "    pm.expect(body).to.include('Environment:');",
+              "    pm.expect(body).to.include('Sample Counters');",
+              "    pm.expect(body).to.include('HTTP Requests');",
+              "    pm.expect(body).to.include('Errors');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /health - Application health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response is JSON with healthy status', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.status).to.eql('healthy');",
+              "    pm.expect(json.appname).to.be.a('string').and.not.empty;",
+              "    pm.expect(json.environment).to.be.a('string').and.not.empty;",
+              "    pm.expect(json.version).to.be.a('string').and.not.empty;",
+              "    pm.expect(json.uptime_seconds).to.be.a('number');",
+              "});",
+              "pm.test('Response time is under 500ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /version - Application metadata and commit SHA",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/version",
+          "host": ["{{baseUrl}}"],
+          "path": ["version"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Version payload includes required parameters', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('appname');",
+              "    pm.expect(json).to.have.property('department');",
+              "    pm.expect(json).to.have.property('username');",
+              "    pm.expect(json).to.have.property('environment');",
+              "    pm.expect(json).to.have.property('version');",
+              "    pm.expect(json).to.have.property('git_sha');",
+              "    const expectedEnv = pm.environment.get('expectedEnv');",
+              "    if (expectedEnv) {",
+              "        pm.expect(json.environment).to.eql(expectedEnv);",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /metrics - Prometheus metrics exposition",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/metrics",
+          "host": ["{{baseUrl}}"],
+          "path": ["metrics"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Metrics endpoint exposes expected Prometheus metrics', function () {",
+              "    const body = pm.response.text();",
+              "    pm.expect(body).to.include('http_requests_total');",
+              "    pm.expect(body).to.include('response_time_seconds');",
+              "    pm.expect(body).to.include('errors_total');",
+              "    pm.expect(body).to.include('app_info');",
+              "    pm.expect(body).to.include('cpu_usage_percent');",
+              "    pm.expect(body).to.include('db_connections');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /nonexistent - Returns 404 Not Found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/nonexistent",
+          "host": ["{{baseUrl}}"],
+          "path": ["nonexistent"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
